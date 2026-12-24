@@ -400,6 +400,7 @@ body.viewas{padding-top:52px}
 .ln-pick-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .gw-row{display:flex;flex-direction:column;gap:6px;margin:12px 0 6px}.gw-h{font-size:13px;font-weight:600;color:var(--muted)}.gw-list{display:flex;flex-wrap:wrap;gap:6px}.gw{display:inline-flex;align-items:center;gap:7px;padding:3px 11px 3px 3px;border-radius:999px;background:var(--sunk);border:1px solid var(--line);font-size:14px;color:var(--fg);text-decoration:none}a.gw:hover{border-color:var(--muted)}.gw img,.gw-i{width:26px;height:26px;border-radius:50%;object-fit:cover;flex:none}.gw-i{display:inline-grid;place-items:center;background:var(--line);font-size:12px;font-weight:600}.gw-more{padding:3px 11px;color:var(--muted)}
 .gw.pend{background:transparent;border:1.5px dashed #E0A93B;color:var(--muted)}.gw.pend img,.gw.pend .gw-i{filter:grayscale(1);opacity:.6}
+.gw .hst{font-size:11px;font-weight:700;color:#fff;background:#4E8A3E;border-radius:999px;padding:1px 7px;margin-left:2px}
 .gw .rv{font-size:11px;font-weight:700;color:#8a6d1f;background:#FFF1CC;border-radius:999px;padding:1px 7px}
 .rvbox{background:#FFF8E6;border:1px solid #F2D58A;border-radius:18px;padding:16px;margin:0 0 16px;color:#1D1D1F}
 .rvbox h3{margin:0 0 2px;font-size:17px;color:#1D1D1F}.rvbox p{margin:0;font-size:14px;color:#4a4a4f}
@@ -1383,6 +1384,7 @@ V.lunch = () => (lunchReady()?memberHome():"") + `<i data-lu-scope="lunch" hidde
       <details><summary>Can I come if I'm not a member?</summary><p class="small muted">Yes, once, as a guest. It's the best way to see if it's your crowd. After that, lunches are for members.</p></details>
       <details><summary>What happens with my profile?</summary><p class="small muted">It's mainly there to create better offline experiences and match you with the right people at an event or lunch. We may also use it to recommend people you should try to meet at events.</p></details>
       <details><summary>Who can see my profile?</summary><p class="small muted">Right now, only members. It isn't posted publicly. If there's anything you'd rather hide from other members, that's fine: just let us know.</p></details>
+      <details><summary>How do you approve new members?</summary><p class="small muted">We keep it broad. We look for people who are recommended by a current member, fit the values of Level Up Club, and resonate with our founding story and who this club is meant for. We prioritize people who are taking leadership in their local communities and who have something unique to offer: skills, ideas, knowledge they want to share, or special offers from their business they'd be open to sharing with members on an opt-in basis.</p></details>
       <details><summary>Do I have to own a business?</summary><p class="small muted">Not necessarily. You just need to be building something you care about that relies on peer support and improving yourself in health, work, and personal.</p></details>
       <details><summary>What should I bring?</summary><p class="small muted">An appetite, and one thing you're working on that you'd love input on.</p></details>
       <details><summary>How do I become a member?</summary><p class="small muted">Members go through a brief alignment call with Paul to ensure you're joining for the right reasons. Book Paul here anytime: <a href="https://cal.com/level-up-with-paul-davidescu/15min" target="_blank" rel="noopener">https://cal.com/level-up-with-paul-davidescu/15min</a></p></details>
@@ -1996,10 +1998,10 @@ function kdFromRows(full){ let rows=[]; try{ rows=MBA.rows||[]; }catch(e){} cons
    are named; everyone else is counted as "+N more". No backend call. ---------- */
 var GOING=null;
 function goingInner(id){ const g=(GOING||{})[id]; if(!g) return ""; const ppl=g.people||[], more=g.more||0, hosts=g.hosts||[]; if(!ppl.length&&!more&&!hosts.length) return "";
-  const chip=p=>{ const nm=String(p.n||""), img=p.ph?`<img src="${esc(p.ph)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:`<span class="gw-i">${esc(nm.charAt(0))}</span>`, inner=`${img}<span>${p.pend?"⏳ ":""}${esc(nm)}</span>${p.pend?`<span class="rv">In review</span>`:""}`, cls=p.pend?"gw pend":"gw";
+  const chip=p=>{ const nm=String(p.n||""), img=p.ph?`<img src="${esc(p.ph)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:`<span class="gw-i">${esc(nm.charAt(0))}</span>`, inner=`${img}<span>${p.pend?"⏳ ":""}${esc(nm)}</span>${p.host?`<span class="hst">Host</span>`:""}${p.pend?`<span class="rv">In review</span>`:""}`, cls=p.pend?"gw pend":"gw";
     return /^[a-f0-9]{16,40}$/.test(p.t||"")?`<a class="${cls}" href="#m/${p.t}">${inner}</a>`:`<span class="${cls}">${inner}</span>`; };
-  const hostRow=hosts.length?`<div class="gw-row"><span class="gw-h">Hosts</span><div class="gw-list">${hosts.map(chip).join("")}</div></div>`:"";
-  return hostRow+(ppl.length||more?`<div class="gw-row"><span class="gw-h">Who's going</span><div class="gw-list">${ppl.map(chip).join("")}${more?`<span class="gw gw-more">+${more} more</span>`:""}</div></div>`:""); }
+  const key=p=>p.t||p.n, hk=new Set(hosts.map(key)), all=hosts.map(h=>Object.assign({},h,{host:true})).concat(ppl.filter(p=>!hk.has(key(p))));
+  return `<div class="gw-row"><span class="gw-h">Who's going</span><div class="gw-list">${all.map(chip).join("")}${more?`<span class="gw gw-more">+${more} more</span>`:""}</div></div>`; }
 function goingSlot(l){
   if(GOING===null&&LIVE.on){ GOING={}; fetch("going.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).then(j=>{ GOING=j||{};
     document.querySelectorAll("[data-gw]").forEach(el=>{ el.innerHTML=goingInner(el.dataset.gw); }); }).catch(()=>{}); }
